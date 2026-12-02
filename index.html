@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>heart.exe</title>
+<meta name="theme-color" content="#000000">
+<meta name="description" content="тут что-то сломалось">
+<meta property="og:type" content="website">
+<meta property="og:title" content="heart.exe">
+<meta property="og:description" content="тут что-то сломалось">
+<meta property="og:image" content="og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#000;--pink:#ff4f9a;--hot:#ff2d87;--dim:#3d1430;--soft:#ffc4de;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px);color-scheme:dark}
+body{min-height:100%;margin:0;background:var(--bg);color:var(--pink);font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;overflow-x:hidden}
+.screen{width:100%;max-width:560px}
+.hide{display:none!important}
+h1{font-size:22px;font-weight:700;margin:0 0 14px;color:var(--soft)}
+p{margin:0 0 12px;line-height:1.6;font-size:15px;max-width:46ch}
+.btn{font:inherit;font-weight:700;color:#000;background:var(--pink);border:0;padding:12px 18px;margin:8px 10px 0 0;cursor:pointer;box-shadow:0 0 24px rgba(255,79,154,.45)}
+.btn.ghost{background:none;color:var(--pink);box-shadow:inset 0 0 0 1px var(--pink)}
+.btn:focus-visible,.card:focus-visible,.tile:focus-visible{outline:2px solid var(--soft);outline-offset:3px}
+#hud{display:flex;justify-content:space-between;font-size:13px;margin-bottom:10px}
+#bar{height:2px;background:var(--dim);margin-bottom:16px}
+#bar i{display:block;height:100%;width:0;background:var(--hot);box-shadow:0 0 10px var(--hot);transition:width .2s}
+#stage{min-height:360px}
+#boot{margin:0 0 16px;font-size:13px;line-height:1.7;color:var(--pink);white-space:pre-wrap;min-height:8.5em}
+#flog{margin:0 0 16px;font-size:12px;line-height:1.7;color:var(--pink);white-space:pre-wrap;opacity:.9}
+#game{margin-top:6vh;margin-bottom:auto}
+#ticker{margin-top:14px;font-size:12px;line-height:1.7;color:var(--pink);opacity:.85;min-height:3.6em}
+#grid{display:grid;margin:0 auto;touch-action:none;user-select:none;-webkit-user-select:none;grid-template-columns:repeat(var(--cols),var(--w));grid-auto-rows:var(--h);width:max-content;cursor:crosshair}
+#grid span{width:var(--w);height:var(--h);display:flex;align-items:center;justify-content:center;font-size:calc(var(--w)*1.05);line-height:1;color:var(--dim);overflow:hidden}
+#grid span.on{color:var(--hot);text-shadow:0 0 8px rgba(255,45,135,.8);font-weight:700}
+#grid span.on.b{color:var(--soft);text-shadow:0 0 10px rgba(255,196,222,.7)}
+#grid.beat{animation:beat 1s ease-in-out infinite}
+#grid.glitch,.glitch{animation:glitch .5s steps(2) 1}
+@keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.05)}30%{transform:scale(1)}45%{transform:scale(1.035)}}
+@keyframes glitch{0%{transform:translate(0)}20%{transform:translate(-5px,2px);filter:hue-rotate(40deg)}40%{transform:translate(6px,-2px)}60%{transform:translate(-3px,0);filter:none}80%{transform:translate(4px,1px)}100%{transform:translate(0)}}
+#typed{white-space:pre-wrap;line-height:1.7;font-size:15px;color:var(--soft);min-height:4.5em;margin-bottom:8px}
+#typed::after{content:"█";color:var(--hot);animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+#slots{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0 26px;min-height:44px}
+#slots i{width:30px;height:40px;border-bottom:2px solid var(--dim);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:22px;color:var(--soft);text-shadow:0 0 8px var(--hot)}
+#slots i.sp{border:0;width:14px}
+#slots i.on{border-color:var(--hot)}
+#tiles{display:flex;flex-wrap:wrap;gap:10px}
+.tile{font:inherit;font-size:20px;font-weight:700;width:46px;height:52px;background:#12050d;color:var(--pink);border:1px solid var(--pink);cursor:pointer}
+.tile:disabled{opacity:.15;cursor:default}
+.tile.bad{animation:shake .3s;border-color:#fff;color:#fff}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.hint{color:var(--soft)}
+#cards{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-width:460px;margin:0 auto}
+.card{font:inherit;font-size:clamp(10px,2.6vw,13px);font-weight:700;aspect-ratio:1/1.1;background:#12050d;color:var(--dim);border:1px solid var(--dim);cursor:pointer;padding:2px;line-height:1.2;word-break:break-word}
+.card.up{color:var(--soft);border-color:var(--pink);text-shadow:0 0 8px var(--hot)}
+.card.ok{color:#000;background:var(--hot);border-color:var(--hot);text-shadow:none}
+#choices{position:relative;height:70px}
+.rain{position:fixed;top:-30px;color:var(--hot);pointer-events:none;animation:fall linear forwards;text-shadow:0 0 8px var(--hot)}
+@keyframes fall{to{transform:translateY(110vh) rotate(var(--rot,40deg))}}
+.btn,.tile,.card{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+@keyframes buzz{25%{transform:translate(1px,-1px)}75%{transform:translate(-1px,1px)}}
+.buzz{animation:buzz .1s steps(2) 1}
+@media (max-width:560px){#stage{min-height:300px}#ticker{max-height:32vh;overflow-y:auto}#cards{gap:5px}#game{margin-top:3vh}#flog{font-size:11px}}
+@media (prefers-reduced-motion:reduce){#grid.beat,.glitch,.tile.bad{animation:none}.rain{animation-duration:.01s!important}}
+</style>
+</head>
+<body>
+<section id="intro" class="screen">
+<h1>heart.exe</h1>
+<pre id="boot"></pre>
+<p id="hi" class="hide">тут что-то сломалось. Сердце развалилось на символы, и собрать его больше некому.</p>
+<p id="hi2" class="hide">Всего три уровня. На каждом придётся подумать, а кое-что тут спрятано на разных языках.</p>
+<button class="btn hide" id="start">запустить</button>
+</section>
+
+<section id="game" class="screen hide">
+<div id="hud"><span id="lvl"></span><span id="pct">пульс 60</span></div>
+<div id="bar"><i></i></div>
+<div id="stage"></div>
+<div id="ticker"></div>
+</section>
+
+<script>
+// ===== ТВОИ ТЕКСТЫ =====
+const HER="Вика";
+const CONTACT="@bogod1";             // @телеграм или почта -> появится кнопка «написать мне»
+const SINCE=new Date("2026-10-30T00:00:00");
+const LINES=[
+  "100%. сердце собрано.",
+  "если честно, я его так и не починил: оно просто стало твоим."
+];
+const daysTogether=()=>Math.max(1,Math.floor((Date.now()-SINCE)/864e5));
+const plural=(n,a,b,c)=>{const m=n%100,k=n%10;return n+" "+(m>10&&m<20?c:k===1?a:k>=2&&k<=4?b:c)};
+const KNOWN="мы знакомы "+plural(daysTogether(),"день","дня","дней")+", но мне хватило.";
+const ASK=HER+", ты хочешь встречаться со мной?";
+const DUMP=[
+  ["31.10 22:59","не хочу щя наглеть, но может погуляем?"],
+  ["01.11 20:07","прям хорошо погуляли… надо ещё раз"],
+  ["07.11 00:52","с тобой спокойнее становится"],
+  ["22.11 02:33","благодаря тебя я гулять стала"],
+  ["01.12 01:17","с тобой мне очень комфортно"],
+  ["02.12 02:04","и ты мне тожи.."]
+];
+const NO_STEPS=["нет","точно нет?","ну пожалуйста","последний шанс","ладно, да"];
+const FINAL_OK="принято.\n\n"+HER+", напиши мне. а то я начну праздновать в одиночку.";
+// =======================
+
+const $=s=>document.querySelector(s),stage=$("#stage"),barFill=$("#bar i"),pct=$("#pct"),lvl=$("#lvl"),ticker=$("#ticker");
+const prog=p=>{p=Math.min(100,Math.round(p));pct.textContent="пульс "+Math.round(60+p*.6);barFill.style.width=p+"%"};
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function typeText(el,text,speed,cb){let i=0;(function t(){el.textContent=text.slice(0,i++);if(i<=text.length)setTimeout(t,speed);else if(cb)setTimeout(cb,300)})()}
+const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}const el=$("#stage");if(el){el.classList.remove("buzz");void el.offsetWidth;el.classList.add("buzz")}};
+function interlude(title,text,btn,cb){
+  ticker.textContent="";prog(0);
+  stage.innerHTML='<h1></h1><div id="typed"></div><button class="btn hide"></button>';
+  stage.querySelector("h1").textContent=title;
+  const b=stage.querySelector("button");b.textContent=btn;b.onclick=()=>cb();
+  typeText($("#typed"),text,28,()=>b.classList.remove("hide"));
+}
+
+/* ---------- уровень 1: сердце ---------- */
+const NARROW=innerWidth<560;
+const COLS=NARROW?29:37,ROWS=NARROW?15:19;
+const LANGS=[["I<3U","интернет"],["Ti amo","итальянский"],["Te quiero","испанский"],["Я тебя люблю","русский"],["Ich liebe dich","немецкий"],["Je t’aime","французский"],["愛してる","японский"],["사랑해","корейский"],["Σ’αγαπώ","греческий"],["Volim te","хорватский"],["Szeretlek","венгерский"],["Míle grádh","ирландский"],["Kocham cię","польский"],["Ik hou van je","нидерландский"],["Rakastan sinua","финский"],["Seni seviyorum","турецкий"],["Jag älskar dig","шведский"],["Amo te","португальский"]];
+const HEART_D=[[3,"Kocham cię ♡ Szeretlek"],[4,"Seni seviyorum ♡ Amo te"],[5,"Ich liebe dich ♡ I<3U"],[6,"Я тебя люблю ♡ Ti amo"],[7,"Míle grádh ♡ Te quiero"],[8,"Volim te ♡ 사랑해 ♡ 愛してる"],[9,"Je t’aime ♡ Rakastan sinua"],[10,"Ik hou van je ♡ I<3U"],[11,"Σ’αγαπώ ♡ Szeretlek"],[12,"Jag älskar dig"],[13,"Volim te ♡ 愛してる"],[14,"Te quiero"],[15,"Amo te"],[16,"I<3U"]];
+const HEART_M=[[3,"Ich liebe dich ♡ I<3U"],[4,"Я тебя люблю ♡ Ti amo"],[5,"Kocham cię ♡ Te quiero"],[6,"Volim te ♡ 사랑해 ♡ 愛してる"],[7,"Je t’aime ♡ Szeretlek"],[8,"Σ’αγαπώ ♡ Míle grádh"],[9,"Jag älskar dig"],[10,"Te quiero"],[11,"Ti amo"],[12,"I<3U"]];
+const HEART=NARROW?HEART_M:HEART_D;
+function inHeart(c,r){const x=(c/(COLS-1)*2-1)*1.25,y=(1-r/(ROWS-1)*2)*1.2+.1,a=x*x+y*y-1;return a*a*a-x*x*y*y*y<=0}
+const ROWS_DATA=[];
+for(let r=0;r<ROWS;r++){
+  const cols=[];for(let c=0;c<COLS;c++)if(inHeart(c,r))cols.push(c);
+  const chs=[...(HEART.find(([rr])=>rr===r)||[])[1]||""];
+  ROWS_DATA.push({r,cols,chs,off:Math.max(0,Math.floor((cols.length-chs.length)/2))});
+}
+const PHRASES=[];
+ROWS_DATA.forEach(({r,cols,chs,off})=>{
+  if(!chs.length)return;
+  let start=0;chs.join("").split("♡").forEach(part=>{
+    const text=part.trim(),lead=part.search(/\S/),hit=LANGS.find(([w])=>w===text);
+    if(text&&lead>=0&&hit)PHRASES.push({r,c0:cols[off+start+lead],text,lang:hit[1],done:false});
+    start+=part.length+1;
+  });
+});
+function makeGrid(){
+  stage.innerHTML='<div id="grid" aria-label="Проведи по точкам, чтобы собрать сердце"></div>';
+  const g=$("#grid"),w=Math.max(6,Math.floor(Math.min(innerWidth-32,560)/COLS));
+  g.style.setProperty("--w",w+"px");g.style.setProperty("--h",Math.round(w*1.9)+"px");g.style.setProperty("--cols",COLS);
+  const cells=new Array(COLS*ROWS).fill(null);let total=0;
+  ROWS_DATA.forEach(({r,cols,chs,off})=>{
+    let k=0;
+    for(let c=0;c<COLS;c++){
+      const el=document.createElement("span");
+      if(cols[k]===c){
+        const i=k-off,ch=i>=0&&i<chs.length?chs[i]:((r+c)%5?"·":"♡");
+        el.textContent="·";cells[r*COLS+c]={el,inside:true,on:false,ch};total++;k++;
+      }
+      g.appendChild(el);
+    }
+  });
+  const fill=i=>{const k=cells[i];if(!k||!k.inside||k.on)return false;k.on=true;k.el.textContent=k.ch;k.el.className="on"+(k.ch==="♡"?" b":"");if(k.ch==="·")k.el.style.opacity=".5";return true};
+  return{g,cells,total,fill};
+}
+function level1(){
+  lvl.textContent="ур. 1/3 · сборка";ticker.textContent="";prog(0);
+  const {g,cells,total,fill}=makeGrid();let done=0,fin=false,drag=false;
+  PHRASES.forEach(p=>p.done=false);
+  const said=new Set(),say=s=>{if(said.has(s))return;said.add(s);ticker.innerHTML+="найдено: "+s+"<br>"};
+  function paint(x,y){
+    const R=g.getBoundingClientRect(),c=Math.floor((x-R.left)/(R.width/COLS)),r=Math.floor((y-R.top)/(R.height/ROWS));
+    for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){
+      if(Math.abs(dr)+Math.abs(dc)===2&&Math.random()<.5)continue;
+      const cc=c+dc,rr=r+dr;if(cc>=0&&cc<COLS&&rr>=0&&rr<ROWS&&fill(rr*COLS+cc))done++;
+    }
+    const p=done/total*100;prog(p);
+    PHRASES.forEach(q=>{const k=cells[q.r*COLS+q.c0];if(!q.done&&k&&k.on){q.done=true;say(q.text+" // "+q.lang)}});
+    if(!fin&&p>=95){
+      fin=true;drag=false;
+      cells.forEach((k,i)=>{if(k&&k.inside)setTimeout(()=>fill(i),Math.random()*350)});
+      setTimeout(()=>prog(100),400);g.classList.add("glitch");
+      setTimeout(()=>interlude("сердце собрано","но это только корпус. внутри лежат признания на разных языках, и кто-то перемешал в них буквы.","дальше",level2),1100);
+    }
+  }
+  g.onpointerdown=e=>{drag=true;g.setPointerCapture(e.pointerId);paint(e.clientX,e.clientY)};
+  g.onpointermove=e=>{if(drag)paint(e.clientX,e.clientY)};
+  g.onpointerup=g.onpointercancel=()=>drag=false;
+}
+
+/* ---------- уровень 2: расшифровка ---------- */
+const WORDS=[["ti amo","итальянский"],["te quiero","испанский"],["Σ’αγαπώ","греческий"],["愛してる","японский"],["Volim te","хорватский"],["я тебя люблю","русский"],["я цябе кахаю","белорусский"]];
+function level2(r=0){
+  lvl.textContent="ур. 2/3 · собери фразу";ticker.textContent="";
+  if(r>=WORDS.length)return interlude("всё расшифровано","осталась память. все пары тут об одном и том же, просто разными словами.","дальше",level3);
+  const [word,lang]=WORDS[r],letters=word.replace(/ /g,"").split("");
+  let t=shuffle(letters);while(letters.length>1&&t.join("")===letters.join(""))t=shuffle(letters);
+  stage.innerHTML='<p class="hint"></p><div id="slots"></div><div id="tiles"></div>';
+  stage.querySelector(".hint").textContent="«я люблю тебя» по-"+lang.replace("ий","и")+"ски. собери из букв эту фразу, первая уже на месте.";
+  const slots=$("#slots");
+  word.split("").forEach(ch=>{const i=document.createElement("i");if(ch===" ")i.className="sp";slots.appendChild(i)});
+  let pos=0,miss=0;prog(r/WORDS.length*100);
+  const i0=t.indexOf(word[0]);
+  if(i0>=0){t.splice(i0,1);slots.children[0].textContent=word[0];slots.children[0].classList.add("on");pos=1;if(word[pos]===" ")pos++;}
+  t.forEach(ch=>{
+    const b=document.createElement("button");b.className="tile";b.textContent=ch;
+    b.onclick=()=>{
+      if(ch===word[pos]){
+        b.disabled=true;slots.children[pos].textContent=ch;slots.children[pos].classList.add("on");pos++;
+        buzz(8);
+        if(word[pos]===" ")pos++;
+        prog((r+pos/word.length)/WORDS.length*100);
+        if(pos>=word.length)setTimeout(()=>level2(r+1),800);
+      }else{
+        b.classList.remove("bad");void b.offsetWidth;b.classList.add("bad");
+        if(++miss===3)ticker.textContent="подсказка: "+word;
+      }
+    };
+    $("#tiles").appendChild(b);
+  });
+}
+
+/* ---------- уровень 3: память ---------- */
+const PAIRS=["щя","ду ду","сладких снов","фиг знает","типо","спи давай","ты лучше","короч","всё ровно","семечка","дед семён","ахуено"];
+function level3(){
+  lvl.textContent="ур. 3/3 · память";prog(0);ticker.textContent="ходов: 0";
+  stage.innerHTML='<div id="cards"></div>';
+  let open=[],matched=0,lock=false,moves=0;
+  const deck=shuffle([...PAIRS,...PAIRS]);deck.splice(12,0,"♥");
+  deck.forEach(txt=>{
+    const b=document.createElement("button");b.className="card";b.textContent="·";
+    if(txt==="♥"){b.className="card ok";b.textContent="♥";b.disabled=true;$("#cards").appendChild(b);return}
+    b.onclick=()=>{
+      if(lock||b.classList.contains("up")||b.classList.contains("ok"))return;
+      b.classList.add("up");b.textContent=txt;open.push(b);
+      if(open.length<2)return;
+      moves++;ticker.textContent="ходов: "+moves;
+      const [a,c]=open;open=[];
+      if(a.textContent===c.textContent){
+        a.classList.add("ok");c.classList.add("ok");buzz(18);matched++;prog(matched/PAIRS.length*100);
+        if(matched===PAIRS.length)setTimeout(()=>interlude("ОШИБКА","love.dll превысил допустимый лимит.\nзапускаю аварийный режим...","запустить",finale),900);
+      }else{
+        lock=true;
+        setTimeout(()=>{[a,c].forEach(x=>{x.classList.remove("up");x.textContent="·"});lock=false},750);
+      }
+    };
+    $("#cards").appendChild(b);
+  });
+}
+
+/* ---------- финал ---------- */
+function finale(){
+  lvl.textContent="финал";ticker.textContent="";prog(100);
+  const {g,cells,fill}=makeGrid();
+  cells.forEach((k,i)=>fill(i));
+  g.classList.add("glitch");
+  stage.insertAdjacentHTML("beforeend",'<div style="margin-top:22px"><pre id="flog"></pre><div id="typed"></div><div id="choices" class="hide"><button class="btn" id="yes">да</button><button class="btn ghost" id="no">нет</button></div></div>');
+  setTimeout(()=>{
+    g.classList.remove("glitch");g.classList.add("beat");
+    term($("#flog"),["> memory dump: "+DUMP.length+" записей\n"].concat(DUMP.map(([d,q])=>d+"  «"+q+"»\n")),()=>{
+      let li=0,text="";
+      const SCRIPT=[...LINES,KNOWN,ASK];
+      (function next(){
+        if(li>=SCRIPT.length)return choices();
+        let ci=0;const line=SCRIPT[li++];
+        (function ch(){
+          text+=line[ci++]||"";$("#typed").textContent=text;
+          if(ci<=line.length)setTimeout(ch,32);else{text+="\n\n";setTimeout(next,650)}
+        })();
+      })();
+    },9);
+  },700);
+}
+function choices(){
+  const box=$("#choices"),no=$("#no");box.classList.remove("hide");let step=0;
+  const dodge=()=>{
+    if(step>=NO_STEPS.length-1)return;
+    no.textContent=NO_STEPS[++step];
+    if(step<NO_STEPS.length-1){
+      no.style.position="absolute";
+      no.style.left=(90+Math.random()*Math.max(0,box.clientWidth-no.offsetWidth-90))+"px";
+      no.style.top=Math.random()*40+"px";
+    }else{no.style.position="static";no.classList.remove("ghost")}
+  };
+  no.onpointerenter=dodge;
+  no.onclick=()=>step>=NO_STEPS.length-1?win():dodge();
+  $("#yes").onclick=win;
+}
+function win(){
+  $("#choices").classList.add("hide");
+  $("#typed").textContent=FINAL_OK+"\n\n— семечка";
+  const log=$("#flog");
+  if(log)log.textContent+="\n> совпадение найдено\n02.12 02:04  «и ты мне тожи..»\n";
+  buzz(60);
+  if(CONTACT){
+    const a=document.createElement("a");
+    a.className="btn";a.textContent="написать мне";
+    a.href=/^@/.test(CONTACT)?"https://t.me/"+CONTACT.slice(1):"mailto:"+CONTACT;
+    if(/^@/.test(CONTACT)){a.target="_blank";a.rel="noopener"}
+    a.style.cssText="display:inline-block;text-decoration:none;margin-top:20px";
+    setTimeout(()=>stage.appendChild(a),1400);
+  }
+  const fall=(n,sym,o)=>{
+    for(let i=0;i<n;i++){
+      const s=document.createElement("span");s.className="rain";
+      s.textContent=sym[Math.floor(Math.random()*sym.length)];
+      s.style.whiteSpace="nowrap";
+      s.style.left=Math.random()*85+"vw";
+      s.style.fontSize=(o.s0+Math.random()*(o.s1-o.s0))+"px";
+      s.style.animationDuration=(o.d0+Math.random()*(o.d1-o.d0))+"s";
+      s.style.animationDelay=Math.random()*o.delay+"s";
+      s.style.opacity=o.op;s.style.color=o.color;s.style.zIndex=o.z;
+      if(!o.glow)s.style.textShadow="none";
+      s.style.setProperty("--rot",(o.r0+Math.random()*(o.r1-o.r0))+"deg");
+      document.body.appendChild(s);
+    }
+  };
+  fall(6,["люблю","I<3U","сердце"],{s0:54,s1:92,d0:13,d1:20,delay:4,op:.07,color:"var(--pink)",glow:false,r0:-12,r1:12,z:-1});
+  fall(60,["·","♡"],{s0:8,s1:12,d0:6,d1:10,delay:7,op:.22,color:"var(--pink)",glow:false,r0:-25,r1:15,z:1});
+  fall(45,["♥","♡","I<3U"],{s0:12,s1:17,d0:4,d1:7,delay:4,op:.7,color:"var(--pink)",r0:15,r1:45,z:2});
+  fall(22,["люблю","спасибо тебе","ты ахуенная","твои глазааа<3","скучаю","обнимаю","ты лучшая","Ti amo","Te quiero","Je t’aime","愛してる"],{s0:13,s1:19,d0:3,d1:5.5,delay:3,op:1,color:"var(--hot)",r0:20,r1:55,z:3});
+}
+$("#hi").textContent=HER+", "+$("#hi").textContent;
+function term(el,seq,done,speed){
+  const sp=speed||16;
+  let out="",i=0;
+  (function next(){
+    if(i>=seq.length)return done&&done();
+    const s=seq[i++];
+    if(typeof s==="number"){
+      let n=s;
+      (function bs(){if(n--<=0)return next();out=out.slice(0,-1);el.textContent=out;setTimeout(bs,70)})();
+      return;
+    }
+    let k=0;
+    (function t(){
+      out+=s[k++]||"";el.textContent=out;
+      if(k<s.length)setTimeout(t,sp);else setTimeout(next,220);
+    })();
+  })();
+}
+term($("#boot"),[
+  "> loading heart.dll ......... ok\n",
+  "> owner ..................... не найден\n",
+  "> поиск ..................... викка",
+  2,
+  "а\n",
+  "> вибро .... айфон не умеет. тряхнём\n",
+  "> уровней до сборки ......... 3\n"
+],()=>["#hi","#hi2","#start"].forEach(s=>$(s).classList.remove("hide")));
+$("#start").onclick=()=>{$("#intro").classList.add("hide");$("#game").classList.remove("hide");level1()};
+
+/* ===== ДЕБАГ (удалить перед публикацией): открывай страницу с #debug ===== */
+if(/#debug/.test(location.hash)||/[?&]debug\b/.test(location.search)){
+  const box=document.createElement("div");
+  box.style.cssText="position:fixed;left:8px;bottom:8px;display:flex;gap:6px;z-index:99";
+  [["1",level1],["2",level2],["3",level3],["fin",finale]].forEach(([label,fn])=>{
+    const b=document.createElement("button");
+    b.textContent=label;
+    b.style.cssText="font:inherit;font-size:11px;background:none;color:var(--pink);border:0;box-shadow:inset 0 0 0 1px var(--dim);padding:6px 10px;cursor:pointer";
+    b.onclick=()=>{$("#intro").classList.add("hide");$("#game").classList.remove("hide");fn()};
+    box.appendChild(b);
+  });
+  document.body.appendChild(box);
+}
+
+</script>
+</body>
+</html>

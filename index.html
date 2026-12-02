@@ -114,7 +114,11 @@ const prog=p=>{p=Math.min(100,Math.round(p));pct.textContent="пульс "+Math.
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function typeText(el,text,speed,cb){let i=0;(function t(){el.textContent=text.slice(0,i++);if(i<=text.length)setTimeout(t,speed);else if(cb)setTimeout(cb,300)})()}
 const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}const el=$("#stage");if(el){el.classList.remove("buzz");void el.offsetWidth;el.classList.add("buzz")}};
-const keepBottom=()=>{const d=document.documentElement;if(d.scrollHeight>d.clientHeight+4)window.scrollTo(0,d.scrollHeight)};
+const keepBottom=()=>{
+  const b=document.body,d=document.documentElement;
+  const h=Math.max(b.scrollHeight,d.scrollHeight);
+  if(h>d.clientHeight+4){window.scrollTo(0,h);if(b.scrollTop<b.scrollHeight)b.scrollTop=b.scrollHeight}
+};
 function interlude(title,text,btn,cb){
   ticker.textContent="";prog(0);
   stage.innerHTML='<h1></h1><div id="typed"></div><button class="btn hide"></button>';
@@ -293,6 +297,7 @@ function win(){
   $("#typed").textContent=FINAL_OK+"\n\n— семечка";
   const log=$("#flog");
   if(log)log.textContent+="\n> совпадение найдено\n02.12 02:04  «и ты мне тожи..»\n";
+  keepBottom();
   buzz(60);
   if(CONTACT){
     const a=document.createElement("a");
@@ -300,7 +305,7 @@ function win(){
     a.href=/^@/.test(CONTACT)?"https://t.me/"+CONTACT.slice(1):"mailto:"+CONTACT;
     if(/^@/.test(CONTACT)){a.target="_blank";a.rel="noopener"}
     a.style.cssText="display:inline-block;text-decoration:none;margin-top:20px";
-    setTimeout(()=>stage.appendChild(a),1400);
+    setTimeout(()=>{stage.appendChild(a);keepBottom()},1400);
   }
   const fall=(n,sym,o)=>{
     for(let i=0;i<n;i++){

@@ -31,7 +31,8 @@ p{margin:0 0 12px;line-height:1.6;font-size:15px;max-width:46ch}
 #boot{margin:0 0 16px;font-size:13px;line-height:1.7;color:var(--pink);white-space:pre-wrap;min-height:8.5em}
 #flog{margin:0 0 16px;font-size:12px;line-height:1.7;color:var(--pink);white-space:pre-wrap;opacity:.9}
 #game{margin-top:6vh;margin-bottom:auto}
-#ticker{margin-top:14px;font-size:12px;line-height:1.7;color:var(--pink);opacity:.85;min-height:3.6em}
+#ticker{margin-top:14px;font-size:12px;line-height:1.7;color:var(--pink);opacity:.85;min-height:3.6em;max-height:30vh;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain}
+#ticker::-webkit-scrollbar{display:none}
 #grid{display:grid;margin:0 auto;touch-action:none;user-select:none;-webkit-user-select:none;grid-template-columns:repeat(var(--cols),var(--w));grid-auto-rows:var(--h);width:max-content;cursor:crosshair}
 #grid span{width:var(--w);height:var(--h);display:flex;align-items:center;justify-content:center;font-size:calc(var(--w)*1.05);line-height:1;color:var(--dim);overflow:hidden}
 #grid span.on{color:var(--hot);text-shadow:0 0 8px rgba(255,45,135,.8);font-weight:700}
@@ -63,7 +64,7 @@ p{margin:0 0 12px;line-height:1.6;font-size:15px;max-width:46ch}
 .btn,.tile,.card{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 @keyframes buzz{25%{transform:translate(1px,-1px)}75%{transform:translate(-1px,1px)}}
 .buzz{animation:buzz .1s steps(2) 1}
-@media (max-width:560px){#stage{min-height:300px}#ticker{max-height:32vh;overflow-y:auto}#cards{gap:5px}#game{margin-top:3vh}#flog{font-size:11px}}
+@media (max-width:560px){#stage{min-height:300px}#cards{gap:5px}#game{margin-top:3vh}#flog{font-size:11px}}
 @media (prefers-reduced-motion:reduce){#grid.beat,.glitch,.tile.bad{animation:none}.rain{animation-duration:.01s!important}}
 </style>
 </head>
@@ -113,6 +114,7 @@ const prog=p=>{p=Math.min(100,Math.round(p));pct.textContent="пульс "+Math.
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function typeText(el,text,speed,cb){let i=0;(function t(){el.textContent=text.slice(0,i++);if(i<=text.length)setTimeout(t,speed);else if(cb)setTimeout(cb,300)})()}
 const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}const el=$("#stage");if(el){el.classList.remove("buzz");void el.offsetWidth;el.classList.add("buzz")}};
+const keepBottom=()=>{const d=document.documentElement;if(d.scrollHeight>d.clientHeight+4)window.scrollTo(0,d.scrollHeight)};
 function interlude(title,text,btn,cb){
   ticker.textContent="";prog(0);
   stage.innerHTML='<h1></h1><div id="typed"></div><button class="btn hide"></button>';
@@ -167,7 +169,7 @@ function level1(){
   lvl.textContent="ур. 1/3 · сборка";ticker.textContent="";prog(0);
   const {g,cells,total,fill}=makeGrid();let done=0,fin=false,drag=false;
   PHRASES.forEach(p=>p.done=false);
-  const said=new Set(),say=s=>{if(said.has(s))return;said.add(s);ticker.innerHTML+="найдено: "+s+"<br>"};
+  const said=new Set(),say=s=>{if(said.has(s))return;said.add(s);ticker.innerHTML+="найдено: "+s+"<br>";ticker.scrollTop=ticker.scrollHeight};
   function paint(x,y){
     const R=g.getBoundingClientRect(),c=Math.floor((x-R.left)/(R.width/COLS)),r=Math.floor((y-R.top)/(R.height/ROWS));
     for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){
@@ -264,7 +266,7 @@ function finale(){
         if(li>=SCRIPT.length)return choices();
         let ci=0;const line=SCRIPT[li++];
         (function ch(){
-          text+=line[ci++]||"";$("#typed").textContent=text;
+          text+=line[ci++]||"";$("#typed").textContent=text;keepBottom();
           if(ci<=line.length)setTimeout(ch,32);else{text+="\n\n";setTimeout(next,650)}
         })();
       })();
@@ -334,7 +336,7 @@ function term(el,seq,done,speed){
     }
     let k=0;
     (function t(){
-      out+=s[k++]||"";el.textContent=out;
+      out+=s[k++]||"";el.textContent=out;keepBottom();
       if(k<s.length)setTimeout(t,sp);else setTimeout(next,220);
     })();
   })();
